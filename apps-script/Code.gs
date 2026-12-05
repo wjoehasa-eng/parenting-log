@@ -557,8 +557,9 @@ function meetingJson_(v) {
   try { return JSON.stringify(m).slice(0, 4000); } catch (e) { return ''; }
 }
 
-/** 전문가 구분 — mobong(조선미·모봉) / heehi(최민준·희희파워, 예전 pickle)
- *  / kkum(오은영·꿈동감동) / app(직접기록) */
+/** 전문가 구분 — mobong(조선미) / heehi(최민준, 예전 pickle)
+ *  / kkum(오은영) / app(직접기록)
+ *  화면에는 전문가 이름만 보이고, 이 key 는 시트 호환을 위해 그대로 둔다. */
 function sourceKey_(v) {
   var s = String(v == null ? '' : v).trim().toLowerCase();
   if (/^(kkum|꿈동감동|꿈동|kkumdonggamdong|오은영)$/.test(s)) return 'kkum';

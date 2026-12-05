@@ -15,15 +15,16 @@ const CHILD_KEY = 'parenting_log_children_v1';
 export const CATEGORIES = ['훈육·규칙', '형제·자매', '등원·공부', '생활 습관', '놀이·미디어', '부모 마음', '기타'];
 
 /* 상담가 구분 — source 값은 시트에도 그대로 저장된다.
-   mobong: 조선미 · 모봉(현실 훈육) / heehi: 최민준 · 희희파워(남아 심리·실전 말투)
-   kkum: 오은영 · 꿈동감동(기질·감정) / app: 앱에서 직접 기록
-   예전 값(pickle·피클)은 heehi 로 읽는다. */
+   mobong: 조선미(현실 훈육) / heehi: 최민준(남아 심리·실전 말투) / kkum: 오은영(기질·감정)
+   app: 앱에서 직접 기록
+   화면에는 전문가 이름만 보인다. key(mobong·heehi·kkum)는 시트 호환을 위한 내부 값이라 그대로 둔다.
+   예전 값(pickle·피클, 옛 피클 이름)은 각각의 key 로 읽는다. */
 export const COUNSELORS = [
-  { key: 'mobong', label: '조선미 · 모봉', short: '모봉', person: '조선미', style: '현실 훈육', color: '#0CA678',
+  { key: 'mobong', label: '조선미', short: '조선미', person: '조선미', style: '현실 훈육', color: '#0CA678',
     desc: '아이를 예쁘게만 보지 않고 현실적으로, 단호하게. 규칙은 지키게 하되 스스로 책임지는 힘을 길러 주는 코칭입니다.' },
-  { key: 'heehi', label: '최민준 · 희희파워', short: '희희파워', person: '최민준', style: '남아 심리', color: '#3182F6',
+  { key: 'heehi', label: '최민준', short: '최민준', person: '최민준', style: '남아 심리', color: '#3182F6',
     desc: '남아의 행동을 심리로 풀어 주고, 오늘 저녁에 바로 쓸 수 있는 말투를 문장으로 처방합니다.' },
-  { key: 'kkum', label: '오은영 · 꿈동감동', short: '꿈동감동', person: '오은영', style: '기질·감정', color: '#F59F00',
+  { key: 'kkum', label: '오은영', short: '오은영', person: '오은영', style: '기질·감정', color: '#F59F00',
     desc: '아이 기질과 감정을 먼저 받아 주고, 지친 부모의 마음을 다독이며 금쪽 같은 처방을 건넵니다.' },
   { key: 'app', label: '직접기록', short: '직접기록', person: '내 기록', style: '내 기록', color: '#8B95A1',
     desc: '내가 직접 남긴 육아 일지입니다.' },

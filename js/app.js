@@ -400,9 +400,9 @@ function summaryFor(key) {
 function meetingCard(summary) {
   const m = (summary && summary.meeting) || null;
   const base = [
-    { key: 'mobong', label: '조선미 · 모봉', style: '현실 훈육' },
-    { key: 'heehi', label: '최민준 · 희희파워', style: '남아 심리' },
-    { key: 'kkum', label: '오은영 · 꿈동감동', style: '기질·감정' },
+    { key: 'mobong', label: '조선미', style: '현실 훈육' },
+    { key: 'heehi', label: '최민준', style: '남아 심리' },
+    { key: 'kkum', label: '오은영', style: '기질·감정' },
   ];
   const members = base.map((b) => {
     const hit = m && (m.members || []).find((x) => x.key === b.key);
@@ -416,7 +416,7 @@ function meetingCard(summary) {
       <span class="meeting__title">🤝 3인 육아 전문가 합동 회의 결과</span>
       <span class="meeting__period">${summary && summary.periodLabel ? esc(summary.periodLabel) : '세 전문가의 시선'}</span>
     </div>
-    <p class="meeting__lead${headline ? '' : ' is-muted'}">${headline ? esc(headline) : '아직 합동 회의 기록이 없습니다. 조선미·모봉(현실 훈육), 최민준·희희파워(남아 심리), 오은영·꿈동감동(기질·감정) 세 전문가의 소견이 비공개 시트의 분석요약에 쌓이면, 여기에 회의 결론이 정리됩니다.'}</p>
+    <p class="meeting__lead${headline ? '' : ' is-muted'}">${headline ? esc(headline) : '아직 합동 회의 기록이 없습니다. 조선미(현실 훈육), 최민준(남아 심리), 오은영(기질·감정) 세 전문가의 소견이 비공개 시트의 분석요약에 쌓이면, 여기에 회의 결론이 정리됩니다.'}</p>
     <div class="meeting__grid">
       ${members.map((x) => `
       <div class="meeting__member mp--${x.key}">
