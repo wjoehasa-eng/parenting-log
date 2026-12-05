@@ -430,8 +430,8 @@ function meetingCard(summary) {
   </section>`;
 }
 
-function counselorCard(c) {
-  const list = activeRecords().filter((r) => r.source === c.key);
+function counselorCard(c, list) {
+  list = list || activeRecords().filter((r) => r.source === c.key);
   return `
   <section class="card counsel">
     <div class="counsel__top">
@@ -630,7 +630,7 @@ function viewAnalysis() {
   return `
   ${seg}
   ${childRowHtml()}
-  ${counselorCard(info)}
+  ${counselorCard(info, recs)}
 
   <div class="section-title"><h2>AI 육아 리포트</h2><span>${filterSummary ? esc(filterSummary.periodLabel || '최근 요약') : esc(info.short) + ' 자동 요약'}</span></div>
   ${reportCard(recs, filterSummary, true)}
