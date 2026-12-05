@@ -1,0 +1,5 @@
+_shots/
+_headers.json
+_tools/
+*.local
+.DS_Store

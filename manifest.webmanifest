@@ -1,0 +1,17 @@
+{
+  "name": "아이마음",
+  "short_name": "아이마음",
+  "description": "아이의 행동과 내 마음의 온도를 기록하고, 세 육아 전문가의 시선과 오늘 바로 쓸 말을 받아 보는 육아 상담 기록 앱",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F4F6",
+  "theme_color": "#F2F4F6",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
