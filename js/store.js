@@ -173,7 +173,7 @@ export function load() {
     const clean = normalize(r);
     if (clean) out.push(clean);
   }
-  out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (a.createdAt < b.createdAt ? 1 : -1)));
+  out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (tsVal(a.createdAt) < tsVal(b.createdAt) ? 1 : -1)));
   return out;
 }
 
@@ -191,7 +191,7 @@ export function upsert(list, record) {
   const out = list.slice();
   const i = out.findIndex((r) => r.id === clean.id);
   if (i >= 0) out[i] = clean; else out.push(clean);
-  out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (a.createdAt < b.createdAt ? 1 : -1)));
+  out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (tsVal(a.createdAt) < tsVal(b.createdAt) ? 1 : -1)));
   saveAll(out);
   return out;
 }
@@ -213,8 +213,19 @@ function fillEmpty(base, extra) {
   return out;
 }
 
+/** '2026-12-06T11:00:00' 과 '2026-12-06 11:00' 을 같은 기준(밀리초)으로 비교한다.
+ *  문자열로만 비교하면 'T'(84)와 ' '(32) 때문에 피클이 시트에 쓴 최신 기록이 밀릴 수 있다. */
+export function tsVal(v) {
+  if (!v) return 0;
+  if (v instanceof Date) return v.getTime();
+  const s = String(v).trim();
+  if (!s) return 0;
+  const d = new Date(s.replace(' ', 'T'));
+  return isNaN(d.getTime()) ? 0 : d.getTime();
+}
+
 function newer(a, b) {
-  return String(a.updatedAt || '') >= String(b.updatedAt || '') ? a : b;
+  return tsVal(a.updatedAt) >= tsVal(b.updatedAt) ? a : b;
 }
 
 /** 두 목록을 id 로 합친다. 지움 표시는 어느 쪽에 있든 유지된다. */
@@ -238,11 +249,23 @@ export function mergeRecords(current, incoming) {
     map.set(c.id, merged);
   }
   const out = Array.from(map.values());
-  out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (a.createdAt < b.createdAt ? 1 : -1)));
+  out.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : (tsVal(a.createdAt) < tsVal(b.createdAt) ? 1 : -1)));
   return out;
 }
 
 /* ── 아이 프로필 ─────────────────────────── */
+
+function parseAliases(v) {
+  let arr = v;
+  if (typeof v === 'string') arr = v.split('|');
+  if (!Array.isArray(arr)) return [];
+  const out = [];
+  for (const x of arr) {
+    const t = String(x == null ? '' : x).trim().slice(0, 20);
+    if (t && out.indexOf(t) < 0) out.push(t);
+  }
+  return out.slice(-8);
+}
 
 export function normalizeChild(p) {
   if (!p || typeof p !== 'object') return null;
@@ -254,6 +277,8 @@ export function normalizeChild(p) {
     name: str(p.name, 20),
     age: str(p.age, 20),
     note: str(p.note, 80),
+    // 이름을 바꾼 뒤에도 옛 기록이 이 아이에게 붙어 있도록 옛 표시 이름을 적어 둔다(최근 8개).
+    aliases: parseAliases(p.aliases),
     updatedAt: str(p.updatedAt, 25) || nowIso(),
   };
 }
@@ -300,6 +325,7 @@ export function mergeChildren(current, incoming) {
       name: pick.name || other.name,
       age: pick.age || other.age,
       note: pick.note || other.note,
+      aliases: parseAliases((pick.aliases || []).concat(other.aliases || [])),
     });
   }
   const out = Array.from(map.values());
@@ -318,7 +344,9 @@ export function recordChildIs(r, p) {
   if (!r || !p) return false;
   const v = String(r.child || '').trim();
   if (!v) return false;
-  return v === String(p.label || '').trim() || (!!p.name && v === String(p.name).trim());
+  if (v === String(p.label || '').trim()) return true;
+  if (p.name && v === String(p.name).trim()) return true;
+  return (p.aliases || []).indexOf(v) >= 0;
 }
 
 /* ── 분석 요약 ─────────────────────────────── */
@@ -387,7 +415,7 @@ export function loadSummaries() {
     const c = normalizeSummary(s);
     if (c) out.push(c);
   }
-  out.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
+  out.sort((a, b) => (tsVal(a.updatedAt) < tsVal(b.updatedAt) ? 1 : -1));
   return out;
 }
 
@@ -402,7 +430,7 @@ export function upsertSummary(list, summary) {
   const out = list.slice();
   const i = out.findIndex((s) => s.id === c.id);
   if (i >= 0) out[i] = c; else out.push(c);
-  out.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
+  out.sort((a, b) => (tsVal(a.updatedAt) < tsVal(b.updatedAt) ? 1 : -1));
   saveSummaries(out);
   return out;
 }
@@ -428,7 +456,7 @@ export function mergeSummaries(current, incoming) {
     });
   }
   const out = Array.from(map.values());
-  out.sort((a, b) => (a.updatedAt < b.updatedAt ? 1 : -1));
+  out.sort((a, b) => (tsVal(a.updatedAt) < tsVal(b.updatedAt) ? 1 : -1));
   return out;
 }
 

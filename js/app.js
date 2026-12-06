@@ -1079,13 +1079,13 @@ async function syncNow(opts) {
     const sheetMap = new Map(res.records.map((r) => [r.id, r]));
     const toPush = merged.filter((r) => {
       const s = sheetMap.get(r.id);
-      return !s || String(r.updatedAt || '') > String(s.updatedAt || '');
+      return !s || store.tsVal(r.updatedAt) > store.tsVal(s.updatedAt);
     });
     const sheetChildMap = new Map((res.children || []).map((p) => [p.id, p]));
     const pushProfs = (res.children && res.children.length)
       ? profs.filter((p) => {
         const s = sheetChildMap.get(p.id);
-        return !s || String(p.updatedAt || '') > String(s.updatedAt || '');
+        return !s || store.tsVal(p.updatedAt) > store.tsVal(s.updatedAt);
       })
       : [];
 
@@ -1137,6 +1137,7 @@ async function connectSheet() {
 }
 
 function saveProfiles() {
+  const before = state.children.slice();
   const next = state.children.map((p) => {
     const nameEl = $('#p-name-' + p.id);
     const ageEl = $('#p-age-' + p.id);
@@ -1148,12 +1149,37 @@ function saveProfiles() {
       updatedAt: store.nowIso(),
     });
   });
+  /* 아이 이름을 바꾸면: 옛 표시 이름을 별칭으로 남기고, 그 아이 기록의 child 값도 새 이름으로 옮깁니다.
+     (예전에는 이름을 바꾼 뒤 옛 기록이 아이 필터에서 빠졌습니다) */
+  const touched = [];
+  next.forEach((p, i) => {
+    const old = before[i];
+    if (!old) return;
+    const oldName = store.childDisplay(old);
+    const newName = store.childDisplay(p);
+    if (!newName || !oldName || newName === oldName) return;
+    const aliases = (p.aliases || []).concat([oldName]).filter(Boolean);
+    p.aliases = aliases.filter((v, k) => aliases.indexOf(v) === k).slice(-8);
+    const probe = Object.assign({}, old, { aliases: p.aliases });
+    state.records.forEach((r) => {
+      if (String(r.child || '').trim() === newName) return;
+      if (!store.recordChildIs(r, probe)) return;
+      r.child = newName;
+      r.updatedAt = store.nowIso();
+      touched.push(r);
+    });
+  });
+  if (touched.length) store.saveAll(state.records);
   state.children = next;
   store.saveChildren(next);
   if (state.sheetUrl) {
     sheet.pushChildren(state.sheetUrl, next)
       .then(() => { sheet.markSynced(); state.sync.at = sheet.getLastSync(); updateSyncbar(); })
       .catch(() => { state.sync.error = '아이 프로필을 시트에 올리지 못했어요'; updateSyncbar(); });
+    if (touched.length) {
+      sheet.pushRows(state.sheetUrl, touched, 'merge')
+        .catch(() => { state.sync.error = '바뀐 아이 이름을 시트에 올리지 못했어요'; updateSyncbar(); });
+    }
   }
   const named = next.filter((p) => p.name).map((p) => p.name).join(', ');
   toast(named ? '아이 프로필을 저장했어요 · ' + named : '아이 프로필을 저장했어요');
