@@ -1,7 +1,7 @@
 /* 아이마음 — 오프라인에서도 화면이 열리도록 앱 껍데기만 캐시한다.
    육아 기록은 이 기기 브라우저(localStorage)와 비공개 시트에 있고, 여기 담지 않는다. */
 
-const CACHE = 'parenting-log-v2';
+const CACHE = 'parenting-log-v3';
 const SHELL = [
   './',
   './index.html',
